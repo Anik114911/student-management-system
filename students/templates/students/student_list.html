@@ -1,0 +1,60 @@
+{% extends "students/base.html" %}
+{% block title %}Students · StudentHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div><div class="eyebrow">DIRECTORY</div><h1 class="page-title">Students</h1><p class="text-secondary mb-0">Manage student records in one place.</p></div>
+  <a class="btn btn-primary px-4" href="{% url 'student_create' %}">＋ Add student</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4"><div class="metric-card"><span class="metric-icon">♙</span><div><div class="metric-label">Total students</div><div class="metric-value">{{ students.count }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="metric-card"><span class="metric-icon metric-icon-green">⌂</span><div><div class="metric-label">Departments</div><div class="metric-value">{{ departments|length }}</div></div></div></div>
+</div>
+
+<section class="surface-card">
+  <div class="p-3 p-md-4 border-bottom">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-lg">
+        <div class="search-wrap"><span class="search-symbol">⌕</span><input class="form-control search-input" type="search" name="q" value="{{ query }}" placeholder="Search name, roll number, or email..."></div>
+      </div>
+      <div class="col-sm-7 col-lg-3">
+        <select class="form-select" name="department">
+          <option value="">All departments</option>
+          {% for dept in departments %}<option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-auto d-flex gap-2">
+        <button class="btn btn-dark px-3" type="submit">Search</button>
+        <a class="btn btn-light border" href="{% url 'student_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+  <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3">
+    <h2 class="section-title mb-0">Student records</h2><span class="record-count">{{ students|length }} record{{ students|length|pluralize }}</span>
+  </div>
+  {% if students %}
+  <div class="table-responsive">
+    <table class="table align-middle student-table mb-0">
+      <thead><tr><th>STUDENT</th><th>ROLL NUMBER</th><th>DEPARTMENT</th><th>CGPA</th><th>ADDED</th><th class="text-end">ACTIONS</th></tr></thead>
+      <tbody>
+      {% for student in students %}
+      <tr>
+        <td><div class="student-cell"><div class="student-avatar">{{ student.name|first|upper }}</div><div><div class="student-name">{{ student.name }}</div><a class="student-email" href="mailto:{{ student.email }}">{{ student.email }}</a></div></div></td>
+        <td><span class="roll-pill">{{ student.roll_number }}</span></td>
+        <td>{{ student.department }}</td>
+        <td><span class="cgpa-pill">{{ student.cgpa|floatformat:2 }}</span></td>
+        <td class="text-secondary small">{{ student.created_at|date:"M d, Y" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary action-btn" href="{% url 'student_update' student.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger action-btn" href="{% url 'student_delete' student.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><div class="empty-icon">♙</div><h3>No students found</h3><p>{% if query or selected_department %}Try changing your search or filter.{% else %}Add your first student to get started.{% endif %}</p><a class="btn btn-primary" href="{% url 'student_create' %}">Add student</a></div>
+  {% endif %}
+</section>
+{% endblock %}

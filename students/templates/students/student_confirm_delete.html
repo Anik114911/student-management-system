@@ -1,0 +1,18 @@
+{% extends "students/base.html" %}
+{% block title %}Delete student · StudentHub{% endblock %}
+{% block content %}
+<div class="mb-4"><a class="back-link" href="{% url 'student_list' %}">← Back to students</a></div>
+<div class="surface-card confirm-card text-center mx-auto">
+  <div class="delete-icon">!</div><div class="eyebrow">CONFIRM ACTION</div><h1 class="page-title mt-2">Delete student?</h1>
+  <p class="text-secondary">You're about to permanently delete this student record. This action cannot be undone.</p>
+  <div class="student-preview text-start my-4">
+    <div class="student-avatar">{{ student.name|first|upper }}</div>
+    <div><div class="student-name">{{ student.name }}</div><div class="student-email">{{ student.roll_number }} · {{ student.department }}</div></div>
+  </div>
+  <form method="post" class="d-flex justify-content-center gap-2">
+    {% csrf_token %}
+    <a class="btn btn-light border px-4" href="{% url 'student_list' %}">Cancel</a>
+    <button class="btn btn-danger px-4" type="submit">Yes, delete student</button>
+  </form>
+</div>
+{% endblock %}
